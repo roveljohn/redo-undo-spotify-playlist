@@ -1,0 +1,122 @@
+import java.util.*;
+
+public class SpotifyPlaylistSimulator {
+
+    private static ArrayList<String> playlist = new ArrayList<>();
+    private static Stack<ArrayList<String>> undoStack = new Stack<>();
+    private static Stack<ArrayList<String>> redoStack = new Stack<>();
+    private static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        boolean running = true;
+
+        while (running) {
+            printMenu();
+            int choice = getIntInput("Choose an option: ");
+
+            switch (choice) {
+                case 1:
+                    addSong();
+                    break;
+                case 2:
+                    removeLastSong();
+                    break;
+                case 3:
+                    undo();
+                    break;
+                case 4:
+                    redo();
+                    break;
+                case 5:
+                    viewPlaylist();
+                    break;
+                case 6:
+                    System.out.println("Exiting. Goodbye!");
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid option. Try again.");
+            }
+        }
+    }
+
+    private static void printMenu() {
+        System.out.println("\n--- Spotify Playlist Menu ---");
+        System.out.println("1. Add song");
+        System.out.println("2. Remove last song");
+        System.out.println("3. Undo");
+        System.out.println("4. Redo");
+        System.out.println("5. View playlist");
+        System.out.println("6. Exit");
+    }
+
+    private static void addSong() {
+        System.out.print("Enter song name to add: ");
+        String song = scanner.nextLine();
+        saveToUndoStack();
+        redoStack.clear();
+        playlist.add(song);
+        System.out.println("\"" + song + "\" added to playlist.");
+    }
+
+    private static void removeLastSong() {
+        if (playlist.isEmpty()) {
+            System.out.println("Playlist is empty. Nothing to remove.");
+            return;
+        }
+        saveToUndoStack();
+        redoStack.clear();
+        String removed = playlist.remove(playlist.size() - 1);
+        System.out.println("\"" + removed + "\" removed from playlist.");
+    }
+
+    private static void undo() {
+        if (undoStack.isEmpty()) {
+            System.out.println("Nothing to undo.");
+            return;
+        }
+        saveToRedoStack();
+        playlist = undoStack.pop();
+        System.out.println("Undo successful.");
+    }
+
+    private static void redo() {
+        if (redoStack.isEmpty()) {
+            System.out.println("Nothing to redo.");
+            return;
+        }
+        saveToUndoStack();
+        playlist = redoStack.pop();
+        System.out.println("Redo successful.");
+    }
+
+    private static void viewPlaylist() {
+        System.out.println("\n--- Current Playlist ---");
+        if (playlist.isEmpty()) {
+            System.out.println("[Empty]");
+        } else {
+            for (int i = 0; i < playlist.size(); i++) {
+                System.out.println((i + 1) + ". " + playlist.get(i));
+            }
+        }
+    }
+
+    private static void saveToUndoStack() {
+        undoStack.push(new ArrayList<>(playlist));
+    }
+
+    private static void saveToRedoStack() {
+        redoStack.push(new ArrayList<>(playlist));
+    }
+
+    private static int getIntInput(String prompt) {
+        while (true) {
+            try {
+                System.out.print(prompt);
+                return Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+    }
+}
